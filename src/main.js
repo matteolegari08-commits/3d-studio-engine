@@ -1,13 +1,14 @@
 import * as THREE from "three";
 import { DURATION, MAX_PIXEL_RATIO, SHADOW_MAP_SIZE } from "./core/config.js";
 import { seededRandom } from "./core/seeded-random.js";
-import { createEnvironment } from "./environments/registry.js";
+import { createEnvironment, environmentFactories, environmentLabels } from "./environments/registry.js";
 const canvas = document.querySelector("#viewport");
 const playButton = document.querySelector("#play-toggle");
 const timeline = document.querySelector("#timeline");
 const timeReadout = document.querySelector("#time-readout");
 const stateReadout = document.querySelector("#state-readout");
 const errorPanel = document.querySelector("#error-panel");
+const environmentSelect = document.querySelector("#environment-select");
 
 function showError(message) {
   errorPanel.style.display = "flex";
@@ -70,7 +71,33 @@ const materials = {
   accent: new THREE.MeshStandardMaterial({ color: 0xd5c18b, roughness: 0.75 })
 };
 
-createEnvironment("forest", { THREE, scene, materials, seededRandom });
+let activeEnvironment = null;
+
+function selectEnvironment(name) {
+  if (activeEnvironment) {
+    scene.remove(activeEnvironment);
+    activeEnvironment.traverse((object) => {
+      if (object.geometry) object.geometry.dispose();
+    });
+  }
+
+  activeEnvironment = createEnvironment(name, { THREE, scene, materials, seededRandom });
+  stateReadout.textContent = `Ambientazione: ${environmentLabels[name] || name}`;
+}
+
+for (const [name, label] of Object.entries(environmentLabels)) {
+  if (!environmentFactories[name]) continue;
+  const option = document.createElement("option");
+  option.value = name;
+  option.textContent = label;
+  environmentSelect.append(option);
+}
+
+environmentSelect.addEventListener("change", () => {
+  selectEnvironment(environmentSelect.value);
+});
+
+selectEnvironment("forest");
 
 function makeCharacter() {
   const root = new THREE.Group();
