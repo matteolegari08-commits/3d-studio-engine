@@ -1,6 +1,6 @@
 import * as THREE from "three";
-
-const DURATION = 12;
+import { DURATION, MAX_PIXEL_RATIO, SHADOW_MAP_SIZE } from "./core/config.js";
+import { seededRandom } from "./core/seeded-random.js";
 const canvas = document.querySelector("#viewport");
 const playButton = document.querySelector("#play-toggle");
 const timeline = document.querySelector("#timeline");
@@ -22,7 +22,7 @@ try {
   throw error;
 }
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -43,7 +43,7 @@ scene.add(hemi);
 const keyLight = new THREE.DirectionalLight(0xffd5a0, 2.2);
 keyLight.position.set(-12, 19, 9);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
 keyLight.shadow.camera.left = -28;
 keyLight.shadow.camera.right = 28;
 keyLight.shadow.camera.top = 28;
@@ -91,11 +91,7 @@ function addGround() {
 addGround();
 
 function seededRandom(seed) {
-  let value = seed >>> 0;
-  return function () {
-    value = (value * 1664525 + 1013904223) >>> 0;
-    return value / 4294967296;
-  };
+  return seededRandom(seed);
 }
 
 function addTreeInstances() {
