@@ -90,10 +90,6 @@ function addGround() {
 }
 addGround();
 
-function seededRandom(seed) {
-  return seededRandom(seed);
-}
-
 function addTreeInstances() {
   const random = seededRandom(20261214);
   const count = 42;
