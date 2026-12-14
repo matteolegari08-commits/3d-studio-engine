@@ -1,12 +1,36 @@
 import { createForestEnvironment } from "./forest.js";
+import { createDesertEnvironment } from "./desert.js";
 
-// Add new environment factories here as the engine grows.
+// Add new environment factories and their display settings here.
 export const environmentFactories = {
-  forest: createForestEnvironment
+  forest: createForestEnvironment,
+  desert: createDesertEnvironment
 };
 
 export const environmentLabels = {
-  forest: "Foresta"
+  forest: "Foresta",
+  desert: "Deserto"
+};
+
+export const environmentAtmospheres = {
+  forest: {
+    background: 0x91a99d,
+    fogColor: 0x91a99d,
+    fogNear: 25,
+    fogFar: 68,
+    skyLight: 0xdce9e0,
+    groundLight: 0x4c5540,
+    sunLight: 0xffd5a0
+  },
+  desert: {
+    background: 0xe7bd83,
+    fogColor: 0xe7bd83,
+    fogNear: 38,
+    fogFar: 105,
+    skyLight: 0xffedcf,
+    groundLight: 0x80613f,
+    sunLight: 0xffdf9e
+  }
 };
 
 export function createEnvironment(name, context) {
