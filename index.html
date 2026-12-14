@@ -37,6 +37,12 @@
       border-radius: 18px; backdrop-filter: blur(14px); box-shadow: 0 16px 50px rgba(0,0,0,.28);
     }
     .control-row { display: flex; align-items: center; gap: 12px; }
+    .environment-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .environment-row label { color: #a9b9ac; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    select {
+      min-width: 160px; border: 1px solid rgba(220, 240, 220, .16); border-radius: 10px;
+      padding: 9px 12px; color: #eef4ed; background: #1b2921; font: inherit; font-size: 12px;
+    }
     button {
       border: 0; border-radius: 11px; padding: 10px 15px; color: #102017;
       background: #c5e1c4; font-weight: 700; cursor: pointer; min-width: 94px;
@@ -77,11 +83,15 @@
     </div>
   </div>
   <div class="controls">
+    <div class="environment-row">
+      <label for="environment-select">Ambientazione</label>
+      <select id="environment-select" aria-label="Seleziona ambientazione"></select>
+    </div>
     <div class="control-row">
       <button id="play-toggle" type="button">Pausa</button>
       <input id="timeline" type="range" min="0" max="12" step="0.01" value="0" aria-label="Scorri la timeline" />
     </div>
-    <p class="hint">Scena di test originale: ambiente stilizzato, personaggio animato e camera orbitale. La stessa posizione temporale produce lo stesso fotogramma.</p>
+    <p class="hint">Seleziona l'ambientazione da usare nella scena. Nuovi ambienti verranno aggiunti al menu man mano che il motore cresce.</p>
   </div>
   <div id="error-panel" class="error" role="alert"></div>
   <script type="module" src="./src/main.js"></script>
