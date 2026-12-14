@@ -73,6 +73,8 @@ const materials = {
 
 let activeEnvironment = null;
 
+let character = null;
+
 function selectEnvironment(name) {
   if (activeEnvironment) {
     scene.remove(activeEnvironment);
@@ -83,6 +85,10 @@ function selectEnvironment(name) {
   }
 
   activeEnvironment = createEnvironment(name, { THREE, scene, materials, seededRandom });
+  if (character) {
+    character.root.visible = activeEnvironment.userData.showCharacter !== false;
+  }
+
   const atmosphere = environmentAtmospheres[name];
   if (atmosphere) {
     scene.background.setHex(atmosphere.background);
@@ -91,6 +97,7 @@ function selectEnvironment(name) {
     hemi.groundColor.setHex(atmosphere.groundLight);
     keyLight.color.setHex(atmosphere.sunLight);
   }
+  environmentSelect.value = name;
   stateReadout.textContent = `Ambientazione: ${environmentLabels[name] || name}`;
 }
 
@@ -161,7 +168,8 @@ function makeCharacter() {
   return { root, armPivots, legPivots };
 }
 
-const character = makeCharacter();
+character = makeCharacter();
+character.root.visible = activeEnvironment?.userData.showCharacter !== false;
 
 function easeInOut(value) {
   const t = THREE.MathUtils.clamp(value, 0, 1);
@@ -178,22 +186,38 @@ function formatTime(seconds) {
 function renderAt(seconds) {
   const t = THREE.MathUtils.euclideanModulo(Number(seconds) || 0, DURATION);
   const phase = t / DURATION;
-  const angle = phase * Math.PI * 2;
-  const cameraRadius = 13.5 - easeInOut(phase) * 1.7;
+  const cameraPreset = activeEnvironment?.userData.camera;
 
-  character.root.position.y = 0.36 + Math.abs(Math.sin(t * 3.1)) * 0.08;
-  character.root.rotation.y = Math.sin(t * 0.65) * 0.12;
-  character.armPivots[0].rotation.x = Math.sin(t * 3.1) * 0.38;
-  character.armPivots[1].rotation.x = -Math.sin(t * 3.1) * 0.38;
-  character.legPivots[0].rotation.x = -Math.sin(t * 3.1) * 0.26;
-  character.legPivots[1].rotation.x = Math.sin(t * 3.1) * 0.26;
+  if (cameraPreset) {
+    const target = cameraPreset.target;
+    const angle = (cameraPreset.startAngle || 0) + phase * (cameraPreset.arc || 0);
+    camera.position.set(
+      target.x + Math.sin(angle) * cameraPreset.radius,
+      cameraPreset.height + Math.sin(phase * Math.PI) * 0.45,
+      target.z + Math.cos(angle) * cameraPreset.radius
+    );
+    camera.lookAt(target);
+  } else {
+    const angle = phase * Math.PI * 2;
+    const cameraRadius = 13.5 - easeInOut(phase) * 1.7;
+    camera.position.set(
+      Math.sin(angle) * cameraRadius,
+      6.2 + Math.sin(phase * Math.PI * 2) * 0.8,
+      Math.cos(angle) * cameraRadius
+    );
+    camera.lookAt(0, 1.25, 0);
+  }
 
-  camera.position.set(
-    Math.sin(angle) * cameraRadius,
-    6.2 + Math.sin(phase * Math.PI * 2) * 0.8,
-    Math.cos(angle) * cameraRadius
-  );
-  camera.lookAt(0, 1.25, 0);
+  if (character.root.visible) {
+    character.root.position.y = 0.36 + Math.abs(Math.sin(t * 3.1)) * 0.08;
+    character.root.rotation.y = Math.sin(t * 0.65) * 0.12;
+    character.armPivots[0].rotation.x = Math.sin(t * 3.1) * 0.38;
+    character.armPivots[1].rotation.x = -Math.sin(t * 3.1) * 0.38;
+    character.legPivots[0].rotation.x = -Math.sin(t * 3.1) * 0.26;
+    character.legPivots[1].rotation.x = Math.sin(t * 3.1) * 0.26;
+  }
+
+  activeEnvironment?.userData.update?.(t);
   camera.updateMatrixWorld(true);
   renderer.render(scene, camera);
 
