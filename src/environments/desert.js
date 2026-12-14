@@ -15,6 +15,15 @@ export function createDesertEnvironment({ THREE, scene }) {
     metalness: 0.05
   });
   const shoreMaterial = new THREE.MeshStandardMaterial({ color: 0xe7c58c, roughness: 1 });
+  scene.userData.ownedMaterials = [
+    sandMaterial,
+    cactusMaterial,
+    cactusDarkMaterial,
+    palmTrunkMaterial,
+    palmLeafMaterial,
+    waterMaterial,
+    shoreMaterial
+  ];
 
   function duneHeight(x, z) {
     const ridgeA = 2.25 * Math.exp(-Math.pow((x + 23 + Math.sin(z * 0.055) * 2.5) / 12, 2));
