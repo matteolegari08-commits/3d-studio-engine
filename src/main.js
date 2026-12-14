@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { DURATION, MAX_PIXEL_RATIO, SHADOW_MAP_SIZE } from "./core/config.js";
 import { seededRandom } from "./core/seeded-random.js";
-import { createEnvironment, environmentFactories, environmentLabels } from "./environments/registry.js";
+import { createEnvironment, environmentFactories, environmentLabels, environmentAtmospheres } from "./environments/registry.js";
 const canvas = document.querySelector("#viewport");
 const playButton = document.querySelector("#play-toggle");
 const timeline = document.querySelector("#timeline");
@@ -79,9 +79,18 @@ function selectEnvironment(name) {
     activeEnvironment.traverse((object) => {
       if (object.geometry) object.geometry.dispose();
     });
+    activeEnvironment.userData.ownedMaterials?.forEach((material) => material.dispose());
   }
 
   activeEnvironment = createEnvironment(name, { THREE, scene, materials, seededRandom });
+  const atmosphere = environmentAtmospheres[name];
+  if (atmosphere) {
+    scene.background.setHex(atmosphere.background);
+    scene.fog = new THREE.Fog(atmosphere.fogColor, atmosphere.fogNear, atmosphere.fogFar);
+    hemi.color.setHex(atmosphere.skyLight);
+    hemi.groundColor.setHex(atmosphere.groundLight);
+    keyLight.color.setHex(atmosphere.sunLight);
+  }
   stateReadout.textContent = `Ambientazione: ${environmentLabels[name] || name}`;
 }
 
